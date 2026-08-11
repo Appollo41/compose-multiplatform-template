@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.konan.target.HostManager
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -26,16 +27,21 @@ kotlin {
 
     jvm("desktop")
 
+    // iOS targets require the Apple toolchain (and KSP for native), which only exist on
+    // macOS. Declare them on mac hosts only so Linux/Windows builds skip iOS.
+    //
     // iosX64 (Intel Mac simulator) is intentionally absent: Compose Multiplatform 1.11
     // and androidx.lifecycle 2.11 stopped publishing iosX64 artifacts upstream.
     // Apple Silicon simulators use iosSimulatorArm64.
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
+    if (HostManager.hostIsMac) {
+        listOf(
+            iosArm64(),
+            iosSimulatorArm64()
+        ).forEach { iosTarget ->
+            iosTarget.binaries.framework {
+                baseName = "ComposeApp"
+                isStatic = true
+            }
         }
     }
 
@@ -91,8 +97,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.cio)
         }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
+        if (HostManager.hostIsMac) {
+            iosMain.dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
         }
     }
 }
@@ -114,12 +122,14 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEa
 }
 
 dependencies {
-    listOf(
-        "kspAndroid",
-        "kspDesktop",
-        "kspIosSimulatorArm64",
-        "kspIosArm64"
-    ).forEach {
-        add(it, libs.room.compiler)
+    val kspConfigurations = buildList {
+        add("kspAndroid")
+        add("kspDesktop")
+        // iOS KSP configurations only exist when the iOS targets are declared (macOS hosts).
+        if (HostManager.hostIsMac) {
+            add("kspIosSimulatorArm64")
+            add("kspIosArm64")
+        }
     }
+    kspConfigurations.forEach { add(it, libs.room.compiler) }
 }
