@@ -38,9 +38,13 @@ dependencies {
 
 // Needed when mixing compose.desktop.currentOs with the platform-specific deps above.
 // Without this, Gradle may fail to resolve the correct Compose UI variant.
-configurations.all {
-    attributes {
-        attribute(Attribute.of("ui", String::class.java), "awt")
+// Gradle 9 rejects attributes() on declarable-only configurations (api, implementation),
+// so this is restricted to the resolvable/consumable ones that actually drive resolution.
+configurations.configureEach {
+    if (isCanBeResolved || isCanBeConsumed) {
+        attributes {
+            attribute(Attribute.of("ui", String::class.java), "awt")
+        }
     }
 }
 
