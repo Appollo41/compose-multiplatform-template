@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 interface UserDao {
 
     @Upsert
-    suspend fun insertUser(user: UserEntity)
+    suspend fun upsertUser(user: UserEntity)
 
     @Upsert
     suspend fun upsertAll(users: List<UserEntity>)

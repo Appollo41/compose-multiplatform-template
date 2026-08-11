@@ -24,7 +24,7 @@ class UserRepositoryImpl(
         database.users().observeUser(id = id).map { it?.asUser() }
 
     override suspend fun insertUser(name: String, email: String) = withContext(dispatcherProvider.io()) {
-        database.users().insertUser(
+        database.users().upsertUser(
             user = UserEntity(
                 // Negative so a locally created user can never collide with a server id.
                 id = -Random.nextLong(from = 1, until = Long.MAX_VALUE),
