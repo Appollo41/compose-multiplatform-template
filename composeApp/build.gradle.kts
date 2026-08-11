@@ -111,7 +111,7 @@ compose.resources {
     generateResClass = auto
 }
 
-room {
+room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
