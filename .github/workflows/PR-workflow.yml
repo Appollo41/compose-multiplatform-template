@@ -59,3 +59,60 @@ jobs:
 
     - name: Check lint
       run: ./gradlew lint
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Cache gradle
+      uses: actions/cache@v4
+      with:
+        path: ~/.gradle/caches
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    - name: Run app unit tests
+      run: ./gradlew testDebugUnitTest
+
+    # Apple/iOS targets can't be built on Linux, so we run the JVM (desktop)
+    # target tests here instead of `allTests`. All commonTest logic runs on the
+    # desktop target. Re-add a macOS job with `allTests` if iOS compile coverage
+    # in CI becomes necessary.
+    - name: Run KMP module tests (desktop)
+      run: ./gradlew desktopTest
+
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Cache gradle
+      uses: actions/cache@v4
+      with:
+        path: ~/.gradle/caches
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    - name: Compile debug build to verify no-compilation errors
+      run: ./gradlew compileDebugKotlin
+
+    # The desktop entry point is not on any other job's task graph.
+    - name: Compile desktop entry point
+      run: ./gradlew :app:desktop:compileKotlin
