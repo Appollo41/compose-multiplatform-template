@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlinxSerialization)
@@ -15,16 +15,21 @@ kotlin {
         optIn.add("kotlin.uuid.ExperimentalUuidApi")
     }
 
-    androidTarget {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
+    // AGP 9 dropped `com.android.library` support for Kotlin Multiplatform, so the
+    // Android target is declared here instead of in a top-level `android {}` block.
+    android {
+        // Must differ from the app module's namespace; AGP 9 enforces uniqueness.
+        namespace = "com.appollo41.app.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
     }
 
     jvm("desktop")
 
+    // iosX64 (Intel Mac simulator) is intentionally absent: Compose Multiplatform 1.11
+    // and androidx.lifecycle 2.11 stopped publishing iosX64 artifacts upstream.
+    // Apple Silicon simulators use iosSimulatorArm64.
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
@@ -35,8 +40,6 @@ kotlin {
     }
 
     sourceSets {
-        val desktopMain by getting
-
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
 
@@ -84,39 +87,13 @@ kotlin {
             // Adaptive UI
             implementation(libs.adaptive.ui)
         }
-        desktopMain.dependencies {
+        getByName("desktopMain").dependencies {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.cio)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
-    }
-}
-
-android {
-    namespace = "com.appollo41.app"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    buildFeatures {
-        compose = true
     }
 }
 
@@ -130,13 +107,17 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Applies to the Android and desktop JVM compilations; the KMP Android target no
+// longer exposes a `compileOptions` block of its own.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+}
+
 dependencies {
-    debugImplementation(libs.compose.ui.tooling)
     listOf(
         "kspAndroid",
         "kspDesktop",
         "kspIosSimulatorArm64",
-        "kspIosX64",
         "kspIosArm64"
     ).forEach {
         add(it, libs.room.compiler)
