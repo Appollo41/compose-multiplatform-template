@@ -10,6 +10,7 @@ interface UserListContract {
 
     sealed class UiEvent {
         data object GenerateRandomUser : UiEvent()
+        data object RefreshUsers : UiEvent()
     }
 
 }

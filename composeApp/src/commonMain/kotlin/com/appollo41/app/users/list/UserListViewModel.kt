@@ -7,6 +7,7 @@ import com.appollo41.app.domain.user.UserRepository
 import com.appollo41.app.users.list.UserListContract.UiEvent
 import com.appollo41.app.users.list.UserListContract.UiState
 import com.appollo41.app.users.list.model.UserUiModel
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +45,16 @@ class UserListViewModel(
         events.collect {
             when (it) {
                 UiEvent.GenerateRandomUser -> generateRandomUser()
+                UiEvent.RefreshUsers -> refreshUsers()
             }
+        }
+    }
+
+    private fun refreshUsers() = viewModelScope.launch {
+        try {
+            userRepository.fetchUsers()
+        } catch (error: Exception) {
+            Napier.w(throwable = error) { "Failed to refresh users." }
         }
     }
 
