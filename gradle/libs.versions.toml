@@ -31,6 +31,10 @@ ksp = "2.3.11"
 sqlite = "2.7.0"
 calf = "0.13.0"
 conveyor = "2.0"
+detekt = "1.23.8"
+ktlint-engine = "1.7.1"
+ktlint-plugin = "14.2.0"
+ktlint-compose-rules = "0.5.1"
 
 
 [libraries]
@@ -106,6 +110,9 @@ room-runtime-android = { group = "androidx.room3", name = "room3-runtime-android
 room-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 
+# Static analysis
+ktlint-compose-rules = { module = "io.nlopez.compose.rules:ktlint", version.ref = "ktlint-compose-rules" }
+
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
@@ -119,3 +126,5 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktorfit = { id = "de.jensklingenberg.ktorfit", version.ref = "ktorfit" }
 room = { id = "androidx.room3", version.ref = "room" }
 conveyor = { id = "dev.hydraulic.conveyor", version.ref = "conveyor" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-plugin" }

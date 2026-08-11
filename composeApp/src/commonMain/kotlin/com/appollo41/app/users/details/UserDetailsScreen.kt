@@ -25,11 +25,7 @@ import com.appollo41.app.resources.user_details_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun UserDetailsScreen(
-    viewModel: UserDetailsViewModel,
-    onClose: () -> Unit,
-) {
-
+fun UserDetailsScreen(viewModel: UserDetailsViewModel, onClose: () -> Unit) {
     LaunchedEffect(viewModel, onClose) {
         viewModel.effects.collect {
             when (it) {
@@ -70,7 +66,7 @@ private fun UserDetailsScreen(
                         icon = Icons.Default.Delete,
                         onClick = { eventPublisher(UserDetailsContract.UiEvent.DeleteUser) },
                     )
-                }
+                },
             )
         },
         content = { paddingValues ->
@@ -94,7 +90,7 @@ private fun UserDetailsScreen(
                 if (state.user?.email != null) {
                     Text(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        text = state.user.email
+                        text = state.user.email,
                     )
                 }
             }

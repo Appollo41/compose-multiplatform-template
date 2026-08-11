@@ -36,15 +36,12 @@ import androidx.compose.ui.unit.sp
 import com.appollo41.app.resources.Res
 import com.appollo41.app.resources.compose_multiplatform
 import com.appollo41.app.resources.user_list_item
+import com.appollo41.app.users.list.model.UserUiModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun UserListScreen(
-    viewModel: UserListViewModel,
-    onUserClick: (userId: Long) -> Unit,
-) {
-
+fun UserListScreen(viewModel: UserListViewModel, onUserClick: (userId: Long) -> Unit) {
     val state by viewModel.state.collectAsState()
 
     UserListScreen(
@@ -105,45 +102,68 @@ private fun UserListScreen(
             )
         },
         content = { paddingValues ->
-            LazyColumn(
+            UserList(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-            ) {
-                itemsIndexed(
-                    items = state.users,
-                    key = { _, user -> user.id },
-                ) { index, user ->
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(64.dp)
-                            .clickable { onUserClick(user.id) },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            modifier = Modifier
-                                .wrapContentHeight(align = Alignment.CenterVertically)
-                                .width(48.dp),
-                            text = "${(index + 1)}.",
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 20.sp,
-                        )
-
-                        Text(
-                            text = stringResource(Res.string.user_list_item, user.name)
-                        )
-                    }
-                }
-
-                item {
-                    // Spacer so FAB doesn't overlap with the
-                    // last list item if list is scrollable
-                    Spacer(modifier = Modifier.height(64.dp))
-                }
-            }
+                users = state.users,
+                onUserClick = onUserClick,
+            )
         },
     )
+}
+
+@Composable
+private fun UserList(
+    users: List<UserUiModel>,
+    onUserClick: (userId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier = modifier) {
+        itemsIndexed(
+            items = users,
+            key = { _, user -> user.id },
+        ) { index, user ->
+            UserListItem(
+                position = index + 1,
+                user = user,
+                onClick = { onUserClick(user.id) },
+            )
+        }
+
+        item {
+            // Spacer so FAB doesn't overlap with the
+            // last list item if list is scrollable
+            Spacer(modifier = Modifier.height(64.dp))
+        }
+    }
+}
+
+@Composable
+private fun UserListItem(
+    position: Int,
+    user: UserUiModel,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            modifier = Modifier
+                .wrapContentHeight(align = Alignment.CenterVertically)
+                .width(48.dp),
+            text = "$position.",
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+        )
+
+        Text(
+            text = stringResource(Res.string.user_list_item, user.name),
+        )
+    }
 }

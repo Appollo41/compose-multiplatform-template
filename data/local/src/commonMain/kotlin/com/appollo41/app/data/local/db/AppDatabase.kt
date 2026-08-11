@@ -26,12 +26,9 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }
 
-fun buildAppDatabase(
-    builder: RoomDatabase.Builder<AppDatabase>,
-): AppDatabase {
-    return builder
+fun buildAppDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase =
+    builder
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
-}

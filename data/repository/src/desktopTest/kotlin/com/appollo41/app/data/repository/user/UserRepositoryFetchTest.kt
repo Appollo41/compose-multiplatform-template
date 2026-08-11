@@ -27,51 +27,55 @@ class UserRepositoryFetchTest {
     @AfterTest
     fun tearDown() = database.close()
 
-    private fun repositoryOf(vararg users: UserDto) = UserRepositoryImpl(
-        database = database,
-        usersApi = FakeUsersApi(users.toList()),
-        dispatcherProvider = DispatcherProvider(),
-    )
-
-    @Test
-    fun `fetchUsers stores the mapped entities`() = runTest {
-        val repository = repositoryOf(
-            UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
-            UserDto(id = 2L, name = "Ervin Howell", username = "Antonette", email = "Shanna@melissa.tv"),
+    private fun repositoryOf(vararg users: UserDto) =
+        UserRepositoryImpl(
+            database = database,
+            usersApi = FakeUsersApi(users.toList()),
+            dispatcherProvider = DispatcherProvider(),
         )
 
-        repository.fetchUsers()
+    @Test
+    fun `fetchUsers stores the mapped entities`() =
+        runTest {
+            val repository = repositoryOf(
+                UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
+                UserDto(id = 2L, name = "Ervin Howell", username = "Antonette", email = "Shanna@melissa.tv"),
+            )
 
-        val stored = repository.observeAllUsers().first()
-        assertEquals(2, stored.size)
-        assertEquals(listOf(1L, 2L), stored.map { it.id })
-        assertEquals("Leanne Graham", stored.first { it.id == 1L }.name)
-    }
+            repository.fetchUsers()
+
+            val stored = repository.observeAllUsers().first()
+            assertEquals(2, stored.size)
+            assertEquals(listOf(1L, 2L), stored.map { it.id })
+            assertEquals("Leanne Graham", stored.first { it.id == 1L }.name)
+        }
 
     @Test
-    fun `fetchUsers twice upserts rather than duplicating`() = runTest {
-        val repository = repositoryOf(
-            UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
-        )
+    fun `fetchUsers twice upserts rather than duplicating`() =
+        runTest {
+            val repository = repositoryOf(
+                UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
+            )
 
-        repository.fetchUsers()
-        repository.fetchUsers()
+            repository.fetchUsers()
+            repository.fetchUsers()
 
-        assertEquals(1, repository.observeAllUsers().first().size)
-    }
+            assertEquals(1, repository.observeAllUsers().first().size)
+        }
 
     @Test
-    fun `a locally created user survives a fetch`() = runTest {
-        val repository = repositoryOf(
-            UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
-        )
-        repository.insertUser(name = "Local", email = "local@example.com")
+    fun `a locally created user survives a fetch`() =
+        runTest {
+            val repository = repositoryOf(
+                UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
+            )
+            repository.insertUser(name = "Local", email = "local@example.com")
 
-        repository.fetchUsers()
+            repository.fetchUsers()
 
-        val stored = repository.observeAllUsers().first()
-        assertEquals(2, stored.size)
-        // The local row took a negative id, so the server id could not overwrite it.
-        assertEquals(1, stored.count { it.id < 0 })
-    }
+            val stored = repository.observeAllUsers().first()
+            assertEquals(2, stored.size)
+            // The local row took a negative id, so the server id could not overwrite it.
+            assertEquals(1, stored.count { it.id < 0 })
+        }
 }
