@@ -2,7 +2,7 @@ package com.appollo41.app.users.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.appollo41.app.users.db.User
+import com.appollo41.app.data.local.db.UserEntity
 import com.appollo41.app.users.list.UserListContract.UiEvent
 import com.appollo41.app.users.list.UserListContract.UiState
 import com.appollo41.app.users.list.model.UserUiModel
@@ -55,7 +55,7 @@ class UserListViewModel(
         )
     }
 
-    private fun List<User>.mapAsUserUiModel() = this.map {
+    private fun List<UserEntity>.mapAsUserUiModel() = this.map {
         UserUiModel(id = it.id, name = it.name, email = it.email)
     }
 

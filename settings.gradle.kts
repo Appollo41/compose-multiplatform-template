@@ -43,3 +43,5 @@ include(":app:desktop")
 include(":core:common")
 
 include(":domain")
+
+include(":data:local")

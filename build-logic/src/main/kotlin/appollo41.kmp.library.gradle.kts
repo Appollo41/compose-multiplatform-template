@@ -53,3 +53,14 @@ extensions.configure<KotlinMultiplatformExtension> {
 tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
+
+// AGP's host-test lint tasks read KSP's generated source directories but do not declare the
+// dependency, which Gradle 9 rejects as a validation error. Wire it explicitly in modules that
+// run KSP (`:data:local` for Room, `:data:remote` for Ktorfit).
+plugins.withId("com.google.devtools.ksp") {
+    tasks.matching {
+        it.name.contains("AndroidHostTest") && (it.name.startsWith("lint") || it.name.contains("LintModel"))
+    }.configureEach {
+        dependsOn(tasks.matching { it.name == "kspAndroidHostTest" })
+    }
+}

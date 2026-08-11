@@ -7,8 +7,6 @@ plugins {
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlinxSerialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
 }
 
 kotlin {
@@ -48,13 +46,11 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
-
-            // Room
-            implementation(libs.room.runtime.android)
         }
         commonMain.dependencies {
             // Internal
             implementation(projects.core.common)
+            implementation(projects.data.local)
 
             // Compose
             implementation(libs.compose.runtime)
@@ -86,10 +82,6 @@ kotlin {
             // DateTime
             implementation(libs.kotlinx.datetime)
 
-            // Room
-            implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
-
             // Logging
             implementation(libs.napier)
 
@@ -114,25 +106,8 @@ compose.resources {
     generateResClass = auto
 }
 
-room3 {
-    schemaDirectory("$projectDir/schemas")
-}
-
 // Applies to the Android and desktop JVM compilations; the KMP Android target no
 // longer exposes a `compileOptions` block of its own.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-}
-
-dependencies {
-    val kspConfigurations = buildList {
-        add("kspAndroid")
-        add("kspDesktop")
-        // iOS KSP configurations only exist when the iOS targets are declared (macOS hosts).
-        if (HostManager.hostIsMac) {
-            add("kspIosSimulatorArm64")
-            add("kspIosArm64")
-        }
-    }
-    kspConfigurations.forEach { add(it, libs.room.compiler) }
 }
