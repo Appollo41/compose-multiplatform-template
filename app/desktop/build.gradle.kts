@@ -62,7 +62,8 @@ configurations.configureEach {
 
 compose.desktop {
     application {
-        mainClass = "com.appollo41.app.MainKt"
+        // Matches DesktopApp.kt — Kotlin names the generated class after the file.
+        mainClass = "com.appollo41.app.DesktopAppKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
