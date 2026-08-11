@@ -48,3 +48,5 @@ include(":domain")
 include(":data:remote")
 include(":data:local")
 include(":data:repository")
+
+include(":shared")

@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.kotlinxSerialization)
 }
 
 kotlin {
@@ -18,7 +17,7 @@ kotlin {
     // Android target is declared here instead of in a top-level `android {}` block.
     android {
         // Must differ from the app module's namespace; AGP 9 enforces uniqueness.
-        namespace = "com.appollo41.app.shared"
+        namespace = "com.appollo41.app.ui"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
@@ -49,12 +48,7 @@ kotlin {
         }
         commonMain.dependencies {
             // Internal
-            implementation(projects.core.common)
-            implementation(projects.core.networking)
-            implementation(projects.domain)
-            implementation(projects.data.local)
-            implementation(projects.data.remote)
-            implementation(projects.data.repository)
+            implementation(projects.shared)
 
             // Compose
             implementation(libs.compose.runtime)
@@ -79,13 +73,6 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.koin.compose.viewmodel.navigation)
 
-            // Ktor & Serialization
-            implementation(libs.ktor.client.core)
-            implementation(libs.kotlinx.serialization.json)
-
-            // DateTime
-            implementation(libs.kotlinx.datetime)
-
             // Logging
             implementation(libs.napier)
 
@@ -94,12 +81,6 @@ kotlin {
         }
         getByName("desktopMain").dependencies {
             implementation(libs.kotlinx.coroutines.swing)
-            implementation(libs.ktor.client.cio)
-        }
-        if (HostManager.hostIsMac) {
-            iosMain.dependencies {
-                implementation(libs.ktor.client.darwin)
-            }
         }
     }
 }
