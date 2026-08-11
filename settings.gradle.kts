@@ -45,3 +45,4 @@ include(":core:common")
 include(":domain")
 
 include(":data:local")
+include(":data:repository")

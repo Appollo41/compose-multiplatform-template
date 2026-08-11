@@ -2,11 +2,11 @@ package com.appollo41.app.users.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.appollo41.app.data.local.db.UserEntity
+import com.appollo41.app.domain.user.User
+import com.appollo41.app.domain.user.UserRepository
 import com.appollo41.app.users.list.UserListContract.UiEvent
 import com.appollo41.app.users.list.UserListContract.UiState
 import com.appollo41.app.users.list.model.UserUiModel
-import com.appollo41.app.users.repository.UserRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,7 +55,7 @@ class UserListViewModel(
         )
     }
 
-    private fun List<UserEntity>.mapAsUserUiModel() = this.map {
+    private fun List<User>.mapAsUserUiModel() = this.map {
         UserUiModel(id = it.id, name = it.name, email = it.email)
     }
 

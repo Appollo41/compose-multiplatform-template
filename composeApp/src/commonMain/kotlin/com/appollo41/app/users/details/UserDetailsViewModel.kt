@@ -3,13 +3,13 @@ package com.appollo41.app.users.details
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.appollo41.app.domain.user.User
+import com.appollo41.app.domain.user.UserRepository
 import com.appollo41.app.navigation.userIdOrThrow
-import com.appollo41.app.data.local.db.UserEntity
 import com.appollo41.app.users.details.UserDetailsContract.SideEffect
 import com.appollo41.app.users.details.UserDetailsContract.UiEvent
 import com.appollo41.app.users.details.UserDetailsContract.UiState
 import com.appollo41.app.users.list.model.UserUiModel
-import com.appollo41.app.users.repository.UserRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,7 +68,7 @@ class UserDetailsViewModel(
         setEffect(SideEffect.UserDeleted)
     }
 
-    private fun UserEntity.mapAsUserUiModel() = UserUiModel(
+    private fun User.mapAsUserUiModel() = UserUiModel(
         id = this.id,
         name = this.name,
         email = this.email,
