@@ -45,5 +45,6 @@ include(":core:networking")
 
 include(":domain")
 
+include(":data:remote")
 include(":data:local")
 include(":data:repository")

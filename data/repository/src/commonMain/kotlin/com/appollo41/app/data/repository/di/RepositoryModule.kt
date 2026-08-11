@@ -9,6 +9,7 @@ val repositoryModule = module {
     single {
         UserRepositoryImpl(
             database = get(),
+            usersApi = get(),
             dispatcherProvider = get(),
         )
     } bind UserRepository::class

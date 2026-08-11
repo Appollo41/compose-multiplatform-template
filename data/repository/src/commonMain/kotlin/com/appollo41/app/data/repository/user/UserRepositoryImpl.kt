@@ -3,6 +3,7 @@ package com.appollo41.app.data.repository.user
 import com.appollo41.app.core.common.coroutines.DispatcherProvider
 import com.appollo41.app.data.local.db.AppDatabase
 import com.appollo41.app.data.local.db.UserEntity
+import com.appollo41.app.data.remote.users.UsersApi
 import com.appollo41.app.domain.user.User
 import com.appollo41.app.domain.user.UserRepository
 import kotlin.random.Random
@@ -12,6 +13,7 @@ import kotlinx.coroutines.withContext
 
 class UserRepositoryImpl(
     private val database: AppDatabase,
+    private val usersApi: UsersApi,
     private val dispatcherProvider: DispatcherProvider,
 ) : UserRepository {
 
@@ -35,5 +37,10 @@ class UserRepositoryImpl(
 
     override suspend fun deleteUser(id: Long) = withContext(dispatcherProvider.io()) {
         database.users().deleteUser(id = id)
+    }
+
+    override suspend fun fetchUsers() = withContext(dispatcherProvider.io()) {
+        val users = usersApi.getUsers()
+        database.users().upsertAll(users = users.map { it.asUserEntity() })
     }
 }

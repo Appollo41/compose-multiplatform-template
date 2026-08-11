@@ -50,8 +50,10 @@ kotlin {
         commonMain.dependencies {
             // Internal
             implementation(projects.core.common)
+            implementation(projects.core.networking)
             implementation(projects.domain)
             implementation(projects.data.local)
+            implementation(projects.data.remote)
             implementation(projects.data.repository)
 
             // Compose

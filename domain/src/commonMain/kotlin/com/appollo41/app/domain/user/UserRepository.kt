@@ -11,4 +11,7 @@ interface UserRepository {
     suspend fun insertUser(name: String, email: String)
 
     suspend fun deleteUser(id: Long)
+
+    /** Fetches users from the remote source and upserts them locally. */
+    suspend fun fetchUsers()
 }
