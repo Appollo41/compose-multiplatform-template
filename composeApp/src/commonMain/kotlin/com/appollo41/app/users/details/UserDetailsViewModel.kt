@@ -19,10 +19,8 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-class UserDetailsViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val userRepository: UserRepository,
-) : ViewModel() {
+class UserDetailsViewModel(savedStateHandle: SavedStateHandle, private val userRepository: UserRepository) :
+    ViewModel() {
 
     private val userId = savedStateHandle.userIdOrThrow
 
@@ -42,36 +40,39 @@ class UserDetailsViewModel(
         observeUser(id = userId)
     }
 
-    private fun observeUser(id: Long) = viewModelScope.launch {
-        userRepository.observeUser(id)
-            // To prevent receiving `null` when deleting user entity
-            .filterNotNull()
-            .collect {
-                setState {
-                    copy(
-                        user = it.mapAsUserUiModel(),
-                    )
+    private fun observeUser(id: Long) =
+        viewModelScope.launch {
+            userRepository.observeUser(id)
+                // To prevent receiving `null` when deleting user entity
+                .filterNotNull()
+                .collect {
+                    setState {
+                        copy(
+                            user = it.mapAsUserUiModel(),
+                        )
+                    }
+                }
+        }
+
+    private fun observeEvents() =
+        viewModelScope.launch {
+            events.collect {
+                when (it) {
+                    UiEvent.DeleteUser -> deleteUser()
                 }
             }
-    }
-
-    private fun observeEvents() = viewModelScope.launch {
-        events.collect {
-            when (it) {
-                UiEvent.DeleteUser -> deleteUser()
-            }
         }
-    }
 
-    private fun deleteUser() = viewModelScope.launch {
-        userRepository.deleteUser(id = userId)
-        setEffect(SideEffect.UserDeleted)
-    }
+    private fun deleteUser() =
+        viewModelScope.launch {
+            userRepository.deleteUser(id = userId)
+            setEffect(SideEffect.UserDeleted)
+        }
 
-    private fun User.mapAsUserUiModel() = UserUiModel(
-        id = this.id,
-        name = this.name,
-        email = this.email,
-    )
-
+    private fun User.mapAsUserUiModel() =
+        UserUiModel(
+            id = this.id,
+            name = this.name,
+            email = this.email,
+        )
 }

@@ -8,16 +8,14 @@ import com.appollo41.app.users.list.UserListContract.UiEvent
 import com.appollo41.app.users.list.UserListContract.UiState
 import com.appollo41.app.users.list.model.UserUiModel
 import io.github.aakira.napier.Napier
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
-import kotlin.uuid.Uuid
 
-class UserListViewModel(
-    private val userRepository: UserRepository,
-) : ViewModel() {
+class UserListViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
     val state = _state.asStateFlow()
@@ -31,42 +29,45 @@ class UserListViewModel(
         observeAllUsers()
     }
 
-    private fun observeAllUsers() = viewModelScope.launch {
-        userRepository.observeAllUsers().collect {
-            setState {
-                copy(
-                    users = it.mapAsUserUiModel(),
-                )
+    private fun observeAllUsers() =
+        viewModelScope.launch {
+            userRepository.observeAllUsers().collect {
+                setState {
+                    copy(
+                        users = it.mapAsUserUiModel(),
+                    )
+                }
             }
         }
-    }
 
-    private fun observeEvents() = viewModelScope.launch {
-        events.collect {
-            when (it) {
-                UiEvent.GenerateRandomUser -> generateRandomUser()
-                UiEvent.RefreshUsers -> refreshUsers()
+    private fun observeEvents() =
+        viewModelScope.launch {
+            events.collect {
+                when (it) {
+                    UiEvent.GenerateRandomUser -> generateRandomUser()
+                    UiEvent.RefreshUsers -> refreshUsers()
+                }
             }
         }
-    }
 
-    private fun refreshUsers() = viewModelScope.launch {
-        try {
-            userRepository.fetchUsers()
-        } catch (error: Exception) {
-            Napier.w(throwable = error) { "Failed to refresh users." }
+    // The UI layer only sees `domain`, so the network/database exception types the repository can
+    // throw are not on its classpath — a refresh failure is handled uniformly regardless of cause.
+    private fun refreshUsers() =
+        viewModelScope.launch {
+            runCatching { userRepository.fetchUsers() }
+                .onFailure { error -> Napier.w(throwable = error) { "Failed to refresh users." } }
         }
-    }
 
-    private fun generateRandomUser() = viewModelScope.launch {
-        userRepository.insertUser(
-            name = Uuid.random().toString(),
-            email = "developer@appollo41.com",
-        )
-    }
+    private fun generateRandomUser() =
+        viewModelScope.launch {
+            userRepository.insertUser(
+                name = Uuid.random().toString(),
+                email = "developer@appollo41.com",
+            )
+        }
 
-    private fun List<User>.mapAsUserUiModel() = this.map {
-        UserUiModel(id = it.id, name = it.name, email = it.email)
-    }
-
+    private fun List<User>.mapAsUserUiModel() =
+        this.map {
+            UserUiModel(id = it.id, name = it.name, email = it.email)
+        }
 }

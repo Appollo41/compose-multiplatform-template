@@ -1,0 +1,41 @@
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+
+  TopLevelPropertyNaming:
+    active: false
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+
+coroutines:
+  InjectDispatcher:
+    active: true
+    dispatcherNames: ['IO', 'Default', 'Main', 'Unconfined']
+    # DispatcherProviders are the composition root for dispatchers —
+    # the one legitimate place to reference real Dispatchers.* directly.
+    # Tests wire their own dispatchers by hand, which is the point of the rule.
+    excludes: ['**/coroutines/*DispatcherProvider.kt', '**/src/test/**', '**/src/*Test/**']
+
+complexity:
+  LongMethod:
+    threshold: 80
+
+  # A test class grows one small independent case at a time; size there tracks how much behaviour is
+  # covered, not how much a single unit is doing, so splitting on the count alone buys nothing.
+  LargeClass:
+    excludes: ['**/src/test/**', '**/src/*Test/**']
+
+  TooManyFunctions:
+    ignorePrivate: true
+
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true

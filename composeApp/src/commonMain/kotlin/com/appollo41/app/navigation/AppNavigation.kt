@@ -15,8 +15,7 @@ import com.appollo41.app.users.list.UserListScreen
 import com.appollo41.app.users.list.UserListViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun NavController.navigateToUserDetails(userId: Long) =
-    navigate(route = "users/$userId")
+private fun NavController.navigateToUserDetails(userId: Long) = navigate(route = "users/$userId")
 
 @Composable
 fun AppNavigation() {
@@ -28,7 +27,7 @@ fun AppNavigation() {
     ) {
         usersList(
             route = "users",
-            navController = navController
+            navController = navController,
         )
 
         usersDetails(
@@ -37,24 +36,21 @@ fun AppNavigation() {
                 navArgument(USER_ID) {
                     type = NavType.LongType
                     nullable = false
-                }
+                },
             ),
             navController = navController,
         )
     }
 }
 
-private fun NavGraphBuilder.usersList(
-    route: String,
-    navController: NavController,
-) = composable(route = route) {
-    val viewModel = koinViewModel<UserListViewModel>()
-    UserListScreen(
-        viewModel = viewModel,
-        onUserClick = { userId -> navController.navigateToUserDetails(userId = userId) },
-    )
-}
-
+private fun NavGraphBuilder.usersList(route: String, navController: NavController) =
+    composable(route = route) {
+        val viewModel = koinViewModel<UserListViewModel>()
+        UserListScreen(
+            viewModel = viewModel,
+            onUserClick = { userId -> navController.navigateToUserDetails(userId = userId) },
+        )
+    }
 
 private fun NavGraphBuilder.usersDetails(
     route: String,

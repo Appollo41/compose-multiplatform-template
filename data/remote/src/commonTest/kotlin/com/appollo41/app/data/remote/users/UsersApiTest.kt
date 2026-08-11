@@ -22,43 +22,46 @@ private const val USERS_JSON = """
 ]
 """
 
-private fun jsonClient(engine: MockEngine) = HttpClient(engine) {
-    install(ContentNegotiation) { json(NetworkingJson) }
-}
+private fun jsonClient(engine: MockEngine) =
+    HttpClient(engine) {
+        install(ContentNegotiation) { json(NetworkingJson) }
+    }
 
 private fun jsonHeaders() = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
 
 class UsersApiTest {
 
     @Test
-    fun `getUsers parses the response body`() = runTest {
-        var requestedPath: String? = null
-        val engine = MockEngine { request ->
-            requestedPath = request.url.encodedPath
-            respond(content = USERS_JSON, status = HttpStatusCode.OK, headers = jsonHeaders())
+    fun `getUsers parses the response body`() =
+        runTest {
+            var requestedPath: String? = null
+            val engine = MockEngine { request ->
+                requestedPath = request.url.encodedPath
+                respond(content = USERS_JSON, status = HttpStatusCode.OK, headers = jsonHeaders())
+            }
+
+            val users = ApiFactory.createUsersApi(jsonClient(engine), "https://example.com/").getUsers()
+
+            assertEquals(2, users.size)
+            assertEquals(1L, users[0].id)
+            assertEquals("Leanne Graham", users[0].name)
+            assertEquals("Sincere@april.biz", users[0].email)
+            assertEquals("/users", requestedPath)
         }
-
-        val users = ApiFactory.createUsersApi(jsonClient(engine), "https://example.com/").getUsers()
-
-        assertEquals(2, users.size)
-        assertEquals(1L, users[0].id)
-        assertEquals("Leanne Graham", users[0].name)
-        assertEquals("Sincere@april.biz", users[0].email)
-        assertEquals("/users", requestedPath)
-    }
 
     @Test
-    fun `getUsers tolerates a missing username`() = runTest {
-        val engine = MockEngine {
-            respond(
-                content = """[{"id": 9, "name": "No Handle", "email": "nine@example.com"}]""",
-                status = HttpStatusCode.OK,
-                headers = jsonHeaders(),
-            )
+    fun `getUsers tolerates a missing username`() =
+        runTest {
+            val engine = MockEngine {
+                respond(
+                    content = """[{"id": 9, "name": "No Handle", "email": "nine@example.com"}]""",
+                    status = HttpStatusCode.OK,
+                    headers = jsonHeaders(),
+                )
+            }
+
+            val users = ApiFactory.createUsersApi(jsonClient(engine), "https://example.com/").getUsers()
+
+            assertEquals(null, users.single().username)
         }
-
-        val users = ApiFactory.createUsersApi(jsonClient(engine), "https://example.com/").getUsers()
-
-        assertEquals(null, users.single().username)
-    }
 }

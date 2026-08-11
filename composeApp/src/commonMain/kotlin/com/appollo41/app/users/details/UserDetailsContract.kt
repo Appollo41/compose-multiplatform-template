@@ -4,9 +4,7 @@ import com.appollo41.app.users.list.model.UserUiModel
 
 interface UserDetailsContract {
 
-    data class UiState(
-        val user: UserUiModel? = null,
-    )
+    data class UiState(val user: UserUiModel? = null)
 
     sealed class UiEvent {
         data object DeleteUser : UiEvent()
@@ -15,5 +13,4 @@ interface UserDetailsContract {
     sealed class SideEffect {
         data object UserDeleted : SideEffect()
     }
-
 }

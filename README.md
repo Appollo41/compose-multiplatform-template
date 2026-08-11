@@ -60,6 +60,23 @@ New modules apply the `appollo41.kmp.library` convention plugin from `build-logi
 which configures targets, the Android namespace (derived from the module path),
 JVM 17, and `commonTest`. A module's own build file declares only its dependencies.
 
+## Static Analysis
+
+ktlint and detekt are applied to every module from the root build file.
+
+```
+./gradlew ktlintCheck    # formatting; ./gradlew ktlintFormat auto-fixes
+./gradlew detekt         # static analysis
+```
+
+Both also run as part of `./gradlew check`. Formatting rules live in `.editorconfig`
+(ktlint, plus the [Compose ktlint rules](https://github.com/mrmans0n/compose-rules)),
+detekt rule tuning lives in `detekt.yml`. Generated sources under `build/` are excluded.
+
+KMP modules get one detekt task per compilation (`detektMetadataCommonMain`,
+`detektAndroidMain`, …); `:module:detekt` aggregates them and additionally analyzes
+`commonTest`, which no compilation task claims.
+
 ## Library Dependencies
 * [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) for UI framework;
 * [Room Multiplatform](https://developer.android.com/kotlin/multiplatform/room) for SQLite database storage;
