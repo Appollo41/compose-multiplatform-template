@@ -69,7 +69,8 @@ ktlint and detekt are applied to every module from the root build file.
 ./gradlew detekt         # static analysis
 ```
 
-Both also run as part of `./gradlew check`. Formatting rules live in `.editorconfig`
+Both also run as part of `./gradlew check`, and on every pull request against `main`
+via `.github/workflows/PR-workflow.yml`. Formatting rules live in `.editorconfig`
 (ktlint, plus the [Compose ktlint rules](https://github.com/mrmans0n/compose-rules)),
 detekt rule tuning lives in `detekt.yml`. Generated sources under `build/` are excluded.
 
