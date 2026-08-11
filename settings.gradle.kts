@@ -41,3 +41,5 @@ include(":app:android")
 include(":app:desktop")
 
 include(":core:common")
+
+include(":domain")

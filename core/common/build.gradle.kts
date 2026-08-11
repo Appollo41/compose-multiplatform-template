@@ -10,7 +10,9 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.napier)
 
-            implementation(project.dependencies.platform(libs.koin.bom))
+            // `api` on the BOM too: koin-core is exposed with `api`, and its version comes
+            // from the BOM, so consumers need the constraint on their classpath as well.
+            api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.core)
         }
 
