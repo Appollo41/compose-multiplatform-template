@@ -1,6 +1,6 @@
 package com.appollo41.app.users.repository
 
-import com.appollo41.app.core.coroutines.DispatcherProvider
+import com.appollo41.app.core.common.coroutines.DispatcherProvider
 import com.appollo41.app.core.db.AppDatabase
 import com.appollo41.app.users.db.User
 import kotlinx.coroutines.withContext

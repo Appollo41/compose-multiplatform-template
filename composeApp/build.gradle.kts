@@ -53,6 +53,9 @@ kotlin {
             implementation(libs.room.runtime.android)
         }
         commonMain.dependencies {
+            // Internal
+            implementation(projects.core.common)
+
             // Compose
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)

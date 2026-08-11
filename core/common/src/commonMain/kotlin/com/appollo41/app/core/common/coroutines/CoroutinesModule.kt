@@ -1,4 +1,4 @@
-package com.appollo41.app.core.coroutines
+package com.appollo41.app.core.common.coroutines
 
 import org.koin.dsl.module
 

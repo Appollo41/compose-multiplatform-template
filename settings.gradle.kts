@@ -4,6 +4,8 @@ rootProject.name = "Compose-Multiplatform"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    includeBuild("build-logic")
+
     repositories {
         google {
             mavenContent {
@@ -37,3 +39,5 @@ dependencyResolutionManagement {
 include(":composeApp")
 include(":app:android")
 include(":app:desktop")
+
+include(":core:common")
