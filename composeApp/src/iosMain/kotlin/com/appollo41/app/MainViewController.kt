@@ -6,9 +6,10 @@ import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 
 @Suppress("unused", "FunctionName")
-fun MainViewController() = ComposeUIViewController(
-    configure = {
-        initKoin()
-        Napier.base(DebugAntilog())
-    }
-) { App() }
+fun MainViewController() =
+    ComposeUIViewController(
+        configure = {
+            initKoin()
+            Napier.base(DebugAntilog())
+        },
+    ) { App() }
