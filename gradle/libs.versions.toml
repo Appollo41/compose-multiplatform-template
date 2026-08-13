@@ -24,7 +24,10 @@ koin-bom = "4.2.2"
 koinComposeMultiplatform = "4.2.2"
 koinCompose = "4.2.2"
 ktor = "3.5.2"
+# Gradle plugin 2.7.5 supports current KSP; lib stays 2.7.3 — the last version
+# built with Kotlin 2.3.x (2.7.4+ klibs need the Kotlin 2.4 compiler)
 ktorfit = "2.7.5"
+ktorfit-lib = "2.7.3"
 napier = "2.7.1"
 room = "3.0.1"
 ksp = "2.3.11"
@@ -94,7 +97,7 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 # Ktorfit (data:remote)
-ktorfit-lib = { module = "de.jensklingenberg.ktorfit:ktorfit-lib", version.ref = "ktorfit" }
+ktorfit-lib = { module = "de.jensklingenberg.ktorfit:ktorfit-lib", version.ref = "ktorfit-lib" }
 
 # Koin DI
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
