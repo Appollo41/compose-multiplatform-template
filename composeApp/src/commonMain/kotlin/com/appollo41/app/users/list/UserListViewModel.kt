@@ -3,7 +3,6 @@ package com.appollo41.app.users.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.appollo41.app.core.common.utils.onFailure
-import com.appollo41.app.core.common.utils.runCatching
 import com.appollo41.app.domain.user.User
 import com.appollo41.app.domain.user.UserRepository
 import com.appollo41.app.users.list.UserListContract.UiEvent
@@ -52,11 +51,11 @@ class UserListViewModel(private val userRepository: UserRepository) : ViewModel(
             }
         }
 
-    // The UI layer only sees `domain`, so the network/database exception types the repository can
-    // throw are not on its classpath — a refresh failure is handled uniformly regardless of cause.
+    // The repository hands back the outcome, so a refresh failure is handled uniformly here
+    // regardless of cause — the UI layer never sees the network/database exception types.
     private fun refreshUsers() =
         viewModelScope.launch {
-            runCatching { userRepository.fetchUsers() }
+            userRepository.fetchUsers()
                 .onFailure { error -> Napier.w(throwable = error) { "Failed to refresh users." } }
         }
 

@@ -1,6 +1,8 @@
 package com.appollo41.app.data.repository.user
 
 import com.appollo41.app.core.common.coroutines.DispatcherProvider
+import com.appollo41.app.core.common.utils.Result
+import com.appollo41.app.core.common.utils.runCatching
 import com.appollo41.app.data.local.db.AppDatabase
 import com.appollo41.app.data.local.db.UserEntity
 import com.appollo41.app.data.remote.users.UsersApi
@@ -40,9 +42,11 @@ class UserRepositoryImpl(
             database.users().deleteUser(id = id)
         }
 
-    override suspend fun fetchUsers() =
+    override suspend fun fetchUsers(): Result<Unit> =
         withContext(dispatcherProvider.io()) {
-            val users = usersApi.getUsers()
-            database.users().upsertAll(users = users.map { it.asUserEntity() })
+            runCatching {
+                val users = usersApi.getUsers()
+                database.users().upsertAll(users = users.map { it.asUserEntity() })
+            }
         }
 }

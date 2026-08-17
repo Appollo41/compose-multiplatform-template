@@ -9,12 +9,18 @@ import com.appollo41.app.data.remote.users.dto.UserDto
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 private class FakeUsersApi(private val users: List<UserDto>) : UsersApi {
     override suspend fun getUsers(): List<UserDto> = users
+}
+
+private class FailingUsersApi(private val error: Throwable) : UsersApi {
+    override suspend fun getUsers(): List<UserDto> = throw error
 }
 
 class UserRepositoryFetchTest {
@@ -34,6 +40,13 @@ class UserRepositoryFetchTest {
             dispatcherProvider = DispatcherProvider(),
         )
 
+    private fun failingRepository(error: Throwable) =
+        UserRepositoryImpl(
+            database = database,
+            usersApi = FailingUsersApi(error),
+            dispatcherProvider = DispatcherProvider(),
+        )
+
     @Test
     fun `fetchUsers stores the mapped entities`() =
         runTest {
@@ -42,12 +55,26 @@ class UserRepositoryFetchTest {
                 UserDto(id = 2L, name = "Ervin Howell", username = "Antonette", email = "Shanna@melissa.tv"),
             )
 
-            repository.fetchUsers()
+            // getOrThrow so a failure surfaces its own cause rather than an empty-table assertion.
+            repository.fetchUsers().getOrThrow()
 
             val stored = repository.observeAllUsers().first()
             assertEquals(2, stored.size)
             assertEquals(listOf(1L, 2L), stored.map { it.id })
             assertEquals("Leanne Graham", stored.first { it.id == 1L }.name)
+        }
+
+    @Test
+    fun `fetchUsers reports a failing api as a failure rather than throwing`() =
+        runTest {
+            val boom = IllegalStateException("network down")
+            val repository = failingRepository(boom)
+
+            val result = repository.fetchUsers()
+
+            assertTrue(result.isFailure)
+            assertSame(boom, result.exceptionOrNull())
+            assertEquals(0, repository.observeAllUsers().first().size)
         }
 
     @Test
@@ -57,8 +84,8 @@ class UserRepositoryFetchTest {
                 UserDto(id = 1L, name = "Leanne Graham", username = "Bret", email = "Sincere@april.biz"),
             )
 
-            repository.fetchUsers()
-            repository.fetchUsers()
+            repository.fetchUsers().getOrThrow()
+            repository.fetchUsers().getOrThrow()
 
             assertEquals(1, repository.observeAllUsers().first().size)
         }
@@ -71,7 +98,7 @@ class UserRepositoryFetchTest {
             )
             repository.insertUser(name = "Local", email = "local@example.com")
 
-            repository.fetchUsers()
+            repository.fetchUsers().getOrThrow()
 
             val stored = repository.observeAllUsers().first()
             assertEquals(2, stored.size)
