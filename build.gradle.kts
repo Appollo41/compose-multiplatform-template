@@ -56,8 +56,17 @@ subprojects {
         }
     }
 
-    apply(plugin = "io.gitlab.arturbosch.detekt")
+    // `:detekt-rules` is skipped: it *provides* the ruleset below, so analyzing it would make
+    // its own detekt task depend on its own jar. Every `plugins.withId` block therefore never
+    // fires for it, and the module is left to ktlint alone.
+    if (name != "detekt-rules") {
+        apply(plugin = "io.gitlab.arturbosch.detekt")
+    }
     plugins.withId("io.gitlab.arturbosch.detekt") {
+        dependencies {
+            "detektPlugins"(project(":detekt-rules"))
+        }
+
         val isKmpModule = file("src/commonMain").exists()
         detekt {
             buildUponDefaultConfig = true

@@ -6,7 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // domain depends only on core:common
-            implementation(projects.core.common)
+            api(projects.core.common)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.napier)

@@ -83,6 +83,10 @@ jobs:
     - name: Run app unit tests
       run: ./gradlew testDebugUnitTest
 
+    # A plain JVM module, so it is on neither `testDebugUnitTest` nor `desktopTest`.
+    - name: Run custom detekt rule tests
+      run: ./gradlew :detekt-rules:test
+
     # Apple/iOS targets can't be built on Linux, so we run the JVM (desktop)
     # target tests here instead of `allTests`. All commonTest logic runs on the
     # desktop target. Re-add a macOS job with `allTests` if iOS compile coverage

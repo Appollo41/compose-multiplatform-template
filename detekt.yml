@@ -39,3 +39,14 @@ complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
     ignoreDefaultParameters: true
+
+# Provided by the :detekt-rules module. Both rules accept an FqName override so a fork that moves
+# or renames the type only edits this file:
+#   resultFqName: com.example.core.Result
+#   runCatchingFqName: com.example.core.runCatching
+Appollo41RuleSet:
+  active: true
+  RequireCustomResult:
+    active: true
+  RequireCustomRunCatching:
+    active: true

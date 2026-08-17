@@ -40,6 +40,9 @@ include(":composeApp")
 include(":app:android")
 include(":app:desktop")
 
+// Custom detekt rules, consumed as a `detektPlugins` dependency by every other module.
+include(":detekt-rules")
+
 include(":core:common")
 include(":core:networking")
 

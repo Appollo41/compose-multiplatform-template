@@ -2,6 +2,8 @@ package com.appollo41.app.users.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.appollo41.app.core.common.utils.onFailure
+import com.appollo41.app.core.common.utils.runCatching
 import com.appollo41.app.domain.user.User
 import com.appollo41.app.domain.user.UserRepository
 import com.appollo41.app.users.list.UserListContract.UiEvent
